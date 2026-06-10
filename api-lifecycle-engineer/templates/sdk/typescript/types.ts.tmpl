@@ -1,0 +1,89 @@
+// {{ api_name }} API 类型定义
+// Auto-generated from {{ spec_source }}
+// 生成时间: {{ generated_at }}
+//
+// 字段命名策略: 保持API原始字段名(camelCase/snake_case视API而定)
+// 可选字段策略: API文档中标注optional的字段使用 ?:
+// 枚举值策略: 使用TypeScript const assertions确保类型安全
+
+// ── 通用类型 ──────────────────────────────────────────────────
+
+export interface {{ api_name_pascal }}Response<T> {
+  data: T;
+  request_id: string;
+  timestamp: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
+
+export interface ErrorResponse {
+  code: string;
+  message: string;
+  detail?: string;
+  request_id?: string;
+}
+
+// ── 枚举定义 ──────────────────────────────────────────────────
+
+{{#each enums}}
+/**
+ * {{ description }}
+ * {{#each values}}
+ * - {{ key }}: {{ value }} - {{ description }}
+ * {{/each}}
+ */
+export const {{ name }} = {
+  {{#each values}}
+  {{ key }}: '{{ value }}',
+  {{/each}}
+} as const;
+
+export type {{ name }} = (typeof {{ name }})[keyof typeof {{ name }}];
+
+{{/each}}
+
+// ── 请求/响应模型 ────────────────────────────────────────────
+
+{{#each models}}
+/**
+ * {{ description }}
+ *
+ * {{#each fields}}
+ * @param {{ name }} - {{ description }}{{#if required}} (必需){{/if}}{{#if deprecated}} @deprecated {{ deprecation_note }}{{/if}}
+ * {{/each}}
+ */
+export interface {{ name }} {
+  {{#each fields}}
+  /** {{ description }}{{#if deprecated}} @deprecated {{ deprecation_note }}{{/if}} */
+  {{ name }}{{#unless required}}?{{/unless}}: {{ type }};
+  {{/each}}
+}
+
+{{/each}}
+
+// ── 端点请求/响应类型 ────────────────────────────────────────
+
+{{#each endpoints}}
+/** {{ description }} - Request */
+export interface {{ pascalCase operationId }}Request {
+  {{#each requestFields}}
+  /** {{ description }}{{#if deprecated}} @deprecated {{/if}} */
+  {{ name }}{{#unless required}}?{{/unless}}: {{ type }};
+  {{/each}}
+}
+
+/** {{ description }} - Response */
+export interface {{ pascalCase operationId }}Response {
+  {{#each responseFields}}
+  /** {{ description }}{{#if deprecated}} @deprecated {{/if}} */
+  {{ name }}{{#unless required}}?{{/unless}}: {{ type }};
+  {{/each}}
+}
+
+{{/each}}

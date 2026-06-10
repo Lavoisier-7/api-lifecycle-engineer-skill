@@ -1,0 +1,63 @@
+package {{ package_name }}
+
+// {{ api_name }} API 类型定义
+// Auto-generated from {{ spec_source }}
+// 生成时间: {{ generated_at }}
+
+import "time"
+
+// ── 通用类型 ──────────────────────────────────────────────────
+
+type PaginatedResponse[T any] struct {
+	Data     []T   `json:"data"`
+	Total    int   `json:"total"`
+	Page     int   `json:"page"`
+	PageSize int   `json:"pageSize"`
+	HasMore  bool  `json:"hasMore"`
+}
+
+type ErrorResponse struct {
+	Code      string `json:"code"`
+	Message   string `json:"message"`
+	Detail    string `json:"detail,omitempty"`
+	RequestID string `json:"requestId,omitempty"`
+}
+
+{{#each enums}}
+// {{ description }}
+type {{ name }} string
+
+const (
+	{{#each values}}
+	{{ ../name }}{{ key }} {{ ../name }} = "{{ value }}" // {{ description }}
+	{{/each}}
+)
+
+{{/each}}
+
+{{#each models}}
+// {{ description }}
+type {{ name }} struct {
+	{{#each fields}}
+	{{ goName }} {{#unless required}}*{{/unless}}{{ type }} `json:"{{ jsonName }}"` // {{ description }}{{#if deprecated}} Deprecated{{/if}}
+	{{/each}}
+}
+
+{{/each}}
+
+{{#each endpoints}}
+// {{ description }} - Request
+type {{ pascalCase operationId }}Request struct {
+	{{#each requestFields}}
+	{{ goName }} {{#unless required}}*{{/unless}}{{ type }} `json:"{{ jsonName }}"` // {{ description }}
+	{{/each}}
+}
+
+// {{ description }} - Response
+type {{ pascalCase operationId }}Response struct {
+	{{#each responseFields}}
+	{{ goName }} {{#unless required}}*{{/unless}}{{ type }} `json:"{{ jsonName }}"` // {{ description }}
+	{{/each}}
+}
+
+{{/each}}

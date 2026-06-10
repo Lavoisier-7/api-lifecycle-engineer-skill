@@ -1,0 +1,73 @@
+# {{ api_name }} API 数据模型
+# Auto-generated from {{ spec_source }}
+# 生成时间: {{ generated_at }}
+#
+# 使用Pydantic v2进行数据验证和序列化
+# 字段命名策略: 保持API原始字段名，通过alias映射到Python snake_case
+
+from datetime import datetime
+from typing import Optional, Any, List
+from pydantic import BaseModel, Field, ConfigDict
+
+
+class {{ api_name_pascal }}BaseModel(BaseModel):
+    """基础模型，统一配置"""
+    model_config = ConfigDict(
+        populate_by_name=True,  # 允许通过field name或alias赋值
+        extra="forbid",          # 禁止额外字段，及早发现API变更
+    )
+
+
+class PaginatedResponse({{ api_name_pascal }}BaseModel, Generic[T]):
+    """分页响应"""
+    data: List[T]
+    total: int
+    page: int
+    page_size: int = Field(alias="pageSize")
+    has_more: bool = Field(alias="hasMore")
+
+
+class ErrorResponse({{ api_name_pascal }}BaseModel):
+    """错误响应"""
+    code: str
+    message: str
+    detail: Optional[str] = None
+    request_id: Optional[str] = Field(default=None, alias="requestId")
+
+
+# ── 枚举定义 ──────────────────────────────────────────────────
+{{#each enums}}
+class {{ name }}(str, Enum):
+    """{{ description }}"""
+    {{#each values}}
+    {{ key }} = "{{ value }}"  # {{ description }}
+    {{/each}}
+
+{{/each}}
+
+# ── 业务模型 ──────────────────────────────────────────────────
+{{#each models}}
+class {{ name }}({{ ../api_name_pascal }}BaseModel):
+    """{{ description }}"""
+    {{#each fields}}
+    {{ python_name }}: {{#unless required}}Optional[{{/unless}}{{ type }}{{#unless required}}] = None{{/unless}}  # {{ description }}{{#if deprecated}} @deprecated{{/if}}
+    {{/each}}
+
+{{/each}}
+
+# ── 请求/响应模型 ────────────────────────────────────────────
+{{#each endpoints}}
+class {{ pascalCase operationId }}Request({{ ../api_name_pascal }}BaseModel):
+    """{{ description }} - 请求"""
+    {{#each requestFields}}
+    {{ python_name }}: {{#unless required}}Optional[{{/unless}}{{ type }}{{#unless required}}] = None{{/unless}}  # {{ description }}
+    {{/each}}
+
+
+class {{ pascalCase operationId }}Response({{ ../api_name_pascal }}BaseModel):
+    """{{ description }} - 响应"""
+    {{#each responseFields}}
+    {{ python_name }}: {{#unless required}}Optional[{{/unless}}{{ type }}{{#unless required}}] = None{{/unless}}  # {{ description }}
+    {{/each}}
+
+{{/each}}
